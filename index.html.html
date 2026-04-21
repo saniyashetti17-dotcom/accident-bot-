@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Accident Detection & Emergency Response Bot</title>
+  <style>
+    :root{
+      --bg:#eef4ff;
+      --bg2:#f7fbff;
+      --card:#ffffff;
+      --text:#1f2937;
+      --muted:#6b7280;
+      --primary:#1565c0;
+      --primary2:#42a5f5;
+      --danger:#e53935;
+      --danger2:#ff6b6b;
+      --border:#d9e5f3;
+      --bot:#e9f2ff;
+      --user:#dff6df;
+      --success:#16a34a;
+      --warning:#f59e0b;
+      --shadow:0 10px 24px rgba(0,0,0,0.08);
+    }
+
+    body.dark{
+      --bg:#0f172a;
+      --bg2:#111827;
+      --card:#1f2937;
+      --text:#f3f4f6;
+      --muted:#cbd5e1;
+      --primary:#2563eb;
+      --primary2:#60a5fa;
+      --danger:#dc2626;
+      --danger2:#ef4444;
+      --border:#334155;
+      --bot:#15304f;
+      --user:#1e4b2c;
+      --shadow:0 10px 24px rgba(0,0,0,0.28);
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+    body{
+      background:linear-gradient(135deg,var(--bg),var(--bg2));
+      color:var(--text);
+      padding:20px;
+      transition:0.25s;
+    }
+
+    .container{max-width:1300px;margin:auto}
+    .header{
+      background:linear-gradient(135deg,var(--danger),var(--danger2));
+      color:#fff;
+      border-radius:22px;
+      padding:26px;
+      text-align:center;
+      margin-bottom:20px;
+      box-shadow:var(--shadow);
+    }
+    .header h1{font-size:34px;margin-bottom:8px}
+    .header p{font-size:15px;opacity:0.96}
+
+    .top-bar{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      justify-content:center;
+      margin-top:14px;
+    }
+    .top-bar button{
+      border:none;
+      border-radius:10px;
+      padding:10px 14px;
+      cursor:pointer;
+      background:#fff;
+      color:#c62828;
+      font-weight:bold;
+    }
+
+    .analytics-grid{
+      display:grid;
+      grid-template-columns:repeat(5,1fr);
+      gap:14px;
+      margin-bottom:18px;
+    }
+    .analytics-card{
+      background:var(--card);
+      border-radius:16px;
+      padding:16px;
+      box-shadow:var(--shadow);
+      border:1px solid var(--border);
+      text-align:center;
+    }
+    .analytics-card .icon{font-size:24px;margin-bottom:6px}
+    .analytics-card .label{font-size:13px;color:var(--muted);margin-bottom:4px}
+    .analytics-card .value{font-size:26px;font-weight:bold}
+
+    .admin-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr 1fr;
+      gap:14px;
+      margin-bottom:18px;
+    }
+    .admin-box{
+      background:var(--card);
+      border-radius:16px;
+      padding:16px;
+      box-shadow:var(--shadow);
+      border:1px solid var(--border);
+    }
+    .admin-box h3{font-size:17px;color:var(--danger);margin-bottom:8px}
+    .admin-box p{line-height:1.7;color:var(--text);font-size:14px}
+
+    .info-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:18px;
+      margin-bottom:18px;
+    }
+
+    .card{
+      background:var(--card);
+      border-radius:18px;
+      padding:20px;
+      box-shadow:var(--shadow);
+      border:1px solid var(--border);
+    }
+
+    .card h2{
+      color:var(--danger);
+      font-size:22px;
+      margin-bottom:12px;
+      border-left:5px solid var(--danger);
+      padding-left:10px;
+    }
+
+    .desc, .card ul{font-size:15px;line-height:1.8;color:var(--text)}
+    .card ul{padding-left:20px}
+    .intent-list{padding-left:0}
+    .intent-list li{
+      list-style:none;
+      background:linear-gradient(135deg, rgba(21,101,192,0.06), rgba(21,101,192,0.02));
+      border:1px solid var(--border);
+      padding:10px 12px;
+      border-radius:12px;
+      margin-bottom:10px;
+    }
+    .intent-name{color:var(--primary);font-weight:bold}
+
+    .bot-section{
+      background:var(--card);
+      border-radius:18px;
+      padding:20px;
+      box-shadow:var(--shadow);
+      border:1px solid var(--border);
+    }
+
+    .bot-header{
+      background:linear-gradient(135deg,var(--primary),var(--primary2));
+      color:#fff;
+      border-radius:14px;
+      padding:16px;
+      text-align:center;
+      margin-bottom:14px;
+    }
+    .bot-header h2{font-size:25px;margin-bottom:6px}
+    .bot-header p{font-size:14px;opacity:0.96}
+
+    .emergency-cards{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:12px;
+      margin-bottom:14px;
+    }
+    .em-card{
+      border:none;
+      border-radius:14px;
+      padding:16px 12px;
+      cursor:pointer;
+      background:var(--card);
+      border:1px solid var(--border);
+      box-shadow:var(--shadow);
+      color:var(--text);
+      transition:0.2s;
+    }
+    .em-card:hover{transform:translateY(-2px)}
+    .em-card .em-icon{font-size:26px;margin-bottom:6px}
+    .em-card .em-title{font-weight:bold;margin-bottom:4px}
+    .em-card .em-sub{font-size:12px;color:var(--muted)}
+
+    .status-grid{
+      display:grid;
+      grid-template-columns:1.2fr 1fr 1fr;
+      gap:12px;
+      margin-bottom:14px;
+    }
+
+    .status-box, .meta-box{
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:12px;
+      background:var(--card);
+      font-size:14px;
+      line-height:1.6;
+    }
+    .status-box{background:#fff7e6;color:#8a5200}
+    body.dark .status-box{background:#3b2f18;color:#fcd34d}
+
+    .progress-wrap{
+      margin-bottom:14px;
+      background:#e5e7eb;
+      border-radius:999px;
+      overflow:hidden;
+      height:14px;
+      position:relative;
+    }
+    body.dark .progress-wrap{background:#334155}
+    .progress-bar{
+      height:100%;
+      width:0%;
+      background:linear-gradient(90deg,var(--success),#22c55e);
+      transition:0.25s;
+    }
+    .progress-label{
+      margin-top:6px;
+      font-size:13px;
+      color:var(--muted);
+    }
+
+    .chip-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-bottom:12px;
+    }
+    .chip{
+      padding:8px 12px;
+      border-radius:999px;
+      background:#edf4ff;
+      border:1px solid var(--border);
+      cursor:pointer;
+      font-size:13px;
+      color:var(--primary);
+      font-weight:bold;
+    }
+    body.dark .chip{background:#13263d}
+    .location-chip{
+      background:#fff3e0;
+      color:#b45309;
+    }
+
+    .chat-box{
+      height:360px;
+      overflow-y:auto;
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:14px;
+      background:linear-gradient(180deg, rgba(21,101,192,0.04), rgba(21,101,192,0.02));
+      margin-bottom:14px;
+    }
+
+    .bot-message,.user-message{
+      max-width:82%;
+      padding:12px 14px;
+      border-radius:14px;
+      margin:8px 0;
+      font-size:14px;
+      line-height:1.6;
+      white-space:pre-line;
+    }
+    .bot-message{
+      background:var(--bot);
+      color:#133b67;
+      border-top-left-radius:4px;
+    }
+    body.dark .bot-message{color:#eff6ff}
+    .user-message{
+      background:var(--user);
+      color:#14532d;
+      margin-left:auto;
+      border-top-right-radius:4px;
+    }
+    body.dark .user-message{color:#ecfdf5}
+
+    .quick-buttons{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-bottom:12px;
+    }
+    .quick-buttons button,.tools button,.history-tools button{
+      border:none;
+      border-radius:10px;
+      padding:10px 14px;
+      cursor:pointer;
+      background:var(--primary);
+      color:#fff;
+      font-size:13px;
+    }
+    .quick-buttons button:hover,.tools button:hover,.history-tools button:hover{background:#0d47a1}
+    .danger-btn{background:var(--danger)!important}
+    .danger-btn:hover{background:#b91c1c!important}
+
+    .input-row{
+      display:grid;
+      grid-template-columns:1fr auto auto;
+      gap:10px;
+      margin-bottom:12px;
+    }
+    .input-row input{
+      padding:12px;
+      border-radius:10px;
+      border:1px solid var(--border);
+      background:var(--card);
+      color:var(--text);
+      font-size:14px;
+    }
+
+    .form-grid{
+      display:grid;
+      grid-template-columns:repeat(5,1fr);
+      gap:10px;
+      margin-bottom:14px;
+    }
+    .field{
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:10px;
+      background:var(--card);
+    }
+    .field label{
+      display:block;
+      font-size:12px;
+      color:var(--muted);
+      margin-bottom:6px;
+    }
+    .field input{
+      width:100%;
+      border:none;
+      outline:none;
+      background:transparent;
+      color:var(--text);
+      font-weight:bold;
+      font-size:14px;
+    }
+
+    .report-panel{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:14px;
+    }
+
+    .report-box,.history-box{
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:14px;
+      background:var(--card);
+      min-height:230px;
+    }
+    .report-box h3,.history-box h3{
+      color:var(--danger);
+      margin-bottom:10px;
+    }
+
+    .report-content,.history-content{
+      font-size:14px;
+      line-height:1.7;
+      white-space:pre-line;
+      color:var(--text);
+    }
+
+    .history-tools{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-bottom:10px;
+    }
+
+    .search-input{
+      width:100%;
+      padding:10px 12px;
+      border-radius:10px;
+      border:1px solid var(--border);
+      background:var(--card);
+      color:var(--text);
+      margin-bottom:10px;
+    }
+
+    .history-item{
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:10px;
+      margin-bottom:10px;
+      background:rgba(21,101,192,0.03);
+    }
+
+    .severity-badge{
+      display:inline-block;
+      padding:5px 10px;
+      border-radius:999px;
+      color:#fff;
+      font-weight:bold;
+      font-size:12px;
+      margin-top:6px;
+    }
+    .severity-none{background:#6b7280}
+    .severity-minor{background:#16a34a}
+    .severity-moderate{background:#f59e0b}
+    .severity-severe{background:#dc2626}
+
+    .helpline,.disclaimer{
+      border-radius:12px;
+      padding:12px;
+      margin-top:14px;
+      font-size:14px;
+      line-height:1.7;
+    }
+    .helpline{
+      background:#fff3f3;
+      border:1px solid #ffd6d6;
+    }
+    body.dark .helpline{background:#3b1f1f;border-color:#7f1d1d}
+    .disclaimer{
+      background:#fffbea;
+      border:1px solid #fde68a;
+      color:#92400e;
+    }
+    body.dark .disclaimer{background:#3b3214;border-color:#a16207;color:#fde68a}
+
+    .footer{
+      text-align:center;
+      margin-top:16px;
+      color:var(--muted);
+      font-size:14px;
+    }
+
+    .popup{
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,0.45);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      z-index:999;
+    }
+    .popup.show{display:flex}
+    .popup-card{
+      background:#fff;
+      color:#111827;
+      border-radius:18px;
+      padding:28px;
+      width:min(90vw,420px);
+      text-align:center;
+      animation:pop 0.25s ease;
+    }
+    body.dark .popup-card{background:#1f2937;color:#f9fafb}
+    @keyframes pop{
+      from{transform:scale(0.88);opacity:0}
+      to{transform:scale(1);opacity:1}
+    }
+    .check{
+      width:72px;
+      height:72px;
+      border-radius:50%;
+      margin:0 auto 12px;
+      background:#16a34a;
+      color:#fff;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:38px;
+      box-shadow:0 0 0 10px rgba(34,197,94,0.12);
+    }
+
+    @media (max-width:1100px){
+      .analytics-grid{grid-template-columns:repeat(2,1fr)}
+      .admin-grid,.info-grid,.status-grid,.report-panel,.form-grid{grid-template-columns:1fr}
+      .emergency-cards{grid-template-columns:repeat(2,1fr)}
+    }
+    @media (max-width:700px){
+      body{padding:12px}
+      .header h1{font-size:26px}
+      .analytics-grid{grid-template-columns:1fr 1fr}
+      .emergency-cards{grid-template-columns:1fr 1fr}
+      .input-row{grid-template-columns:1fr auto}
+      .input-row button:last-child{grid-column:1 / -1}
+      .quick-buttons,.tools,.history-tools,.top-bar{justify-content:center}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1 id="titleText">🚨 Accident Detection & Emergency Response Bot</h1>
+      <p id="subtitleText">Smart chatbot for accident reporting, emergency support, and first-aid guidance</p>
+
+      <div class="top-bar">
+        <button onclick="toggleDarkMode()">🌙 Dark Mode</button>
+        <button onclick="startNewReport()">🆕 Start New Report</button>
+        <button onclick="runSampleDemo()">⚡ Use Sample Demo</button>
+      </div>
+    </div>
+
+    <div class="analytics-grid">
+      <div class="analytics-card"><div class="icon">📊</div><div class="label">Total Reports</div><div class="value" id="totalReports">0</div></div>
+      <div class="analytics-card"><div class="icon">🚨</div><div class="label">Severe Cases</div><div class="value" id="severeCases">0</div></div>
+      <div class="analytics-card"><div class="icon">🚑</div><div class="label">Ambulance Requests</div><div class="value" id="ambulanceRequests">0</div></div>
+      <div class="analytics-card"><div class="icon">🚓</div><div class="label">Police Requests</div><div class="value" id="policeRequests">0</div></div>
+      <div class="analytics-card"><div class="icon">🩹</div><div class="label">First-Aid Requests</div><div class="value" id="firstAidRequests">0</div></div>
+    </div>
+
+    <div class="admin-grid">
+      <div class="admin-box">
+        <h3>🧾 Admin Panel</h3>
+        <p><strong>Total Reports:</strong> <span id="adminTotal">0</span></p>
+        <p><strong>Latest Report ID:</strong> <span id="adminLatestId">N/A</span></p>
+      </div>
+      <div class="admin-box">
+        <h3>📌 Latest Report</h3>
+        <p id="adminLatestReport">No report submitted yet.</p>
+      </div>
+      <div class="admin-box">
+        <h3>📈 Most Common Severity</h3>
+        <p id="adminCommonSeverity">Not available.</p>
+      </div>
+    </div>
+
+    <div class="info-grid">
+      <div class="card">
+        <h2>Project Description</h2>
+        <p class="desc">
+          Accident Detection & Emergency Response Bot is an intelligent chatbot designed to help users during emergency situations. It collects important details such as location, severity, ambulance requirement, police requirement, injured count, first-aid need, injury type, and contact number. The bot follows a structured conversation flow and generates a final emergency report summary.
+        </p>
+      </div>
+
+      <div class="card">
+        <h2>Objectives</h2>
+        <ul>
+          <li>To develop an accident emergency chatbot.</li>
+          <li>To collect accident details from the user in serial order.</li>
+          <li>To identify ambulance and police support requirements.</li>
+          <li>To provide basic first-aid guidance.</li>
+          <li>To generate a structured emergency report flow.</li>
+          <li>To provide helpline numbers for immediate support.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Intent Flow Used in Bot</h2>
+      <ul class="intent-list" id="intentList">
+        <li data-step="0"><span class="intent-name">Default Welcome Intent</span> — Greets the user</li>
+        <li data-step="1"><span class="intent-name">accident.report.start</span> — Starts accident flow</li>
+        <li data-step="2"><span class="intent-name">accident.report.location</span> — Asks accident location</li>
+        <li data-step="3"><span class="intent-name">accident.report.severity</span> — Asks severity</li>
+        <li data-step="4"><span class="intent-name">accident.report.ambulance</span> — Asks ambulance requirement</li>
+        <li data-step="5"><span class="intent-name">accident.report.police</span> — Asks police assistance</li>
+        <li data-step="6"><span class="intent-name">accident.report.injured_count</span> — Asks injured count</li>
+        <li data-step="7"><span class="intent-name">accident.report.firstaid.need</span> — Asks first-aid need</li>
+        <li data-step="8"><span class="intent-name">accident.report.firstaid.type</span> — Asks injury type</li>
+        <li data-step="9"><span class="intent-name">accident.report.contact</span> — Asks contact number</li>
+        <li data-step="10"><span class="intent-name">accident.report.confirmation</span> — Confirms report</li>
+        <li data-step="11"><span class="intent-name">emergency.helpline</span> — Shows emergency numbers</li>
+        <li data-step="12"><span class="intent-name">firstaid.general</span> — Gives first-aid help</li>
+        <li data-step="13"><span class="intent-name">accident.cancel</span> — Cancels reporting flow</li>
+        <li data-step="14"><span class="intent-name">Default Fallback Intent</span> — Handles unknown input</li>
+      </ul>
+    </div>
+
+    <div class="bot-section">
+      <div class="bot-header">
+        <h2>🚨 Live Emergency Chatbot</h2>
+        <p>Any typed location will be accepted — Pune, Mumbai, village road, highway, school, hospital, anything.</p>
+      </div>
+
+      <div class="emergency-cards">
+        <button class="em-card" onclick="quickMsg('Emergency numbers')">
+          <div class="em-icon">🚑</div><div class="em-title">Ambulance</div><div class="em-sub">108 Helpline</div>
+        </button>
+        <button class="em-card" onclick="quickMsg('Need police help')">
+          <div class="em-icon">🚓</div><div class="em-title">Police</div><div class="em-sub">100 Helpline</div>
+        </button>
+        <button class="em-card" onclick="quickMsg('Fire brigade number')">
+          <div class="em-icon">🔥</div><div class="em-title">Fire Brigade</div><div class="em-sub">Fire Support</div>
+        </button>
+        <button class="em-card" onclick="quickMsg('First aid help')">
+          <div class="em-icon">🩹</div><div class="em-title">First Aid</div><div class="em-sub">Instant guidance</div>
+        </button>
+      </div>
+
+      <div class="status-grid">
+        <div class="status-box" id="currentIntentBox"><strong>Current Intent:</strong> Default Welcome Intent</div>
+        <div class="meta-box"><strong>📍 Current Severity</strong><br><span id="severityBadge" class="severity-badge severity-none">Not Set</span></div>
+        <div class="meta-box"><strong>⏰ Current Time</strong><br><span id="liveClock">--:--:--</span></div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+      <div class="progress-label" id="progressLabel">Step 0 of 8</div>
+
+      <div class="chip-row" id="suggestionChips">
+        <button class="chip" onclick="quickMsg('hi')">hi</button>
+        <button class="chip" onclick="quickMsg('hello')">hello</button>
+        <button class="chip" onclick="quickMsg('There is an accident')">Start report</button>
+      </div>
+
+      <div class="chip-row" id="locationChips"></div>
+
+      <div class="chat-box" id="chat-box">
+        <div class="bot-message">
+Hello, I am your Accident Emergency Response Bot.
+I can help you report an accident, provide first-aid guidance, and share emergency support details.
+
+Type:
+1. "hi" or "hello"
+2. "There is an accident" to start reporting
+3. "Emergency numbers" for helplines
+4. "First aid help" for quick first-aid support
+        </div>
+      </div>
+
+      <div class="quick-buttons">
+        <button onclick="quickMsg('hi')">👋 hi</button>
+        <button onclick="quickMsg('hello')">💬 hello</button>
+        <button onclick="quickMsg('There is an accident')">🚨 Start Accident Report</button>
+        <button onclick="quickMsg('Emergency numbers')">☎️ Emergency Numbers</button>
+        <button onclick="quickMsg('First aid help')">🩹 First Aid Help</button>
+        <button class="danger-btn" onclick="quickMsg('Cancel')">❌ Cancel</button>
+      </div>
+
+      <div class="input-row">
+        <input type="text" id="user-input" placeholder="Type your message here..." />
+        <button onclick="startVoiceInput()">🎤</button>
+        <button class="danger-btn" onclick="sendMessage()">Send</button>
+      </div>
+
+      <div class="tools">
+        <button onclick="speakLastBotMessage()">🔊 Speak Last Reply</button>
+        <button onclick="downloadReport()">⬇ Download Report</button>
+        <button onclick="printReport()">🖨 Print Report</button>
+      </div>
+
+      <div class="form-grid">
+        <div class="field"><label>📍 Location</label><input id="fieldLocation" readonly></div>
+        <div class="field"><label>🚨 Severity</label><input id="fieldSeverity" readonly></div>
+        <div class="field"><label>🚑 Ambulance</label><input id="fieldAmbulance" readonly></div>
+        <div class="field"><label>🚓 Police</label><input id="fieldPolice" readonly></div>
+        <div class="field"><label>☎️ Contact</label><input id="fieldContact" readonly></div>
+      </div>
+
+      <div class="report-panel">
+        <div class="report-box">
+          <h3>Latest Report Summary</h3>
+          <div class="report-content" id="report-content">No report generated yet.</div>
+        </div>
+
+        <div class="history-box">
+          <h3>Report History</h3>
+          <div class="history-tools">
+            <button onclick="clearHistory()">🗑 Clear History</button>
+            <button onclick="exportHistoryCSV()">📄 Export CSV</button>
+          </div>
+          <input class="search-input" id="searchHistory" placeholder="Search by location or severity..." oninput="renderHistory()">
+          <div class="history-content" id="history-content">No history available.</div>
+        </div>
+      </div>
+
+      <div class="helpline">
+        <strong>Emergency Helplines:</strong><br>
+        🚑 108 - Ambulance<br>
+        🚓 100 - Police<br>
+        ☎️ 112 - Emergency Response
+      </div>
+
+      <div class="disclaimer">
+        <strong>Disclaimer:</strong> This bot is for academic/demo purposes and does not replace real emergency services.
+      </div>
+    </div>
+
+    <div class="footer">Stay calm. Stay safe. Get help instantly.</div>
+  </div>
+
+  <div class="popup" id="successPopup">
+    <div class="popup-card">
+      <div class="check">✓</div>
+      <h2 style="margin-bottom:8px;">Report Submitted Successfully</h2>
+      <p>Your emergency report has been generated and saved in history.</p>
+      <button style="margin-top:14px;border:none;padding:10px 14px;border-radius:10px;background:#16a34a;color:#fff;cursor:pointer;" onclick="closePopup()">OK</button>
+    </div>
+  </div>
+
+  <script>
+    let step = 0;
+    let lastBotMessage = "";
+    let reportCounter = parseInt(localStorage.getItem("reportCounter") || "0", 10);
+
+    let reportData = {
+      location: "",
+      severity: "",
+      ambulance: "",
+      police: "",
+      injured: "",
+      firstAidNeeded: "",
+      injuryType: "",
+      contact: "",
+      timestamp: "",
+      reportId: ""
+    };
+
+    const intentNames = {
+      0: "Default Welcome Intent",
+      1: "accident.report.start",
+      2: "accident.report.location",
+      3: "accident.report.severity",
+      4: "accident.report.ambulance",
+      5: "accident.report.police",
+      6: "accident.report.injured_count",
+      7: "accident.report.firstaid.need",
+      8: "accident.report.firstaid.type",
+      9: "accident.report.contact",
+      10: "accident.report.confirmation",
+      11: "emergency.helpline",
+      12: "firstaid.general",
+      13: "accident.cancel",
+      14: "Default Fallback Intent"
+    };
+
+    function updateLiveClock() {
+      document.getElementById("liveClock").innerText = new Date().toLocaleString();
+    }
+    setInterval(updateLiveClock, 1000);
+    updateLiveClock();
+
+    function addMessage(message, sender) {
+      const chatBox = document.getElementById("chat-box");
+      const div = document.createElement("div");
+      div.className = sender === "user" ? "user-message" : "bot-message";
+      div.innerText = message;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      if (sender === "bot") lastBotMessage = message;
+    }
+
+    function sendMessage() {
+      const input = document.getElementById("user-input");
+      const message = input.value.trim();
+      if (!message) return;
+      addMessage(message, "user");
+      input.value = "";
+      setTimeout(() => {
+        const reply = getBotReply(message);
+        addMessage(reply, "bot");
+      }, 250);
+    }
+
+    function quickMsg(text) {
+      document.getElementById("user-input").value = text;
+      sendMessage();
+    }
+
+    function normalizeYesNo(value) {
+      const v = value.toLowerCase().trim();
+      if (v.includes("yes") || v.includes("yeah") || v.includes("yup") || v.includes("needed") || v.includes("require")) return "yes";
+      if (v.includes("no") || v.includes("nope") || v.includes("not needed")) return "no";
+      return value.trim();
+    }
+
+    function updateIntentUI(currentStep) {
+      document.getElementById("currentIntentBox").innerHTML = `<strong>Current Intent:</strong> ${intentNames[currentStep] || "Unknown"}`;
+      const items = document.querySelectorAll("#intentList li");
+      items.forEach(item => item.classList.remove("active"));
+      items.forEach(item => {
+        if (parseInt(item.dataset.step) === currentStep) item.classList.add("active");
+      });
+    }
+
+    function updateProgress() {
+      const totalSteps = 8;
+      const logicalStep = Math.min(step, totalSteps);
+      const percent = Math.max(0, (logicalStep / totalSteps) * 100);
+      document.getElementById("progressBar").style.width = percent + "%";
+      document.getElementById("progressLabel").innerText = `Step ${logicalStep} of ${totalSteps}`;
+    }
+
+    function updateSeverityBadge(severity) {
+      const badge = document.getElementById("severityBadge");
+      const val = (severity || "").toLowerCase();
+      badge.className = "severity-badge ";
+      if (val.includes("minor") || val.includes("low") || val.includes("small")) {
+        badge.className += "severity-minor";
+        badge.innerText = "minor";
+      } else if (val.includes("moderate") || val.includes("medium")) {
+        badge.className += "severity-moderate";
+        badge.innerText = "moderate";
+      } else if (val.includes("severe") || val.includes("serious") || val.includes("critical") || val.includes("major") || val.includes("high")) {
+        badge.className += "severity-severe";
+        badge.innerText = "severe";
+      } else {
+        badge.className += "severity-none";
+        badge.innerText = "Not Set";
+      }
+    }
+
+    function updateFormSummary() {
+      document.getElementById("fieldLocation").value = reportData.location || "";
+      document.getElementById("fieldSeverity").value = reportData.severity || "";
+      document.getElementById("fieldAmbulance").value = reportData.ambulance || "";
+      document.getElementById("fieldPolice").value = reportData.police || "";
+      document.getElementById("fieldContact").value = reportData.contact || "";
+    }
+
+    function getTimestamp() {
+      return new Date().toLocaleString();
+    }
+
+    function generateReportId() {
+      reportCounter += 1;
+      localStorage.setItem("reportCounter", String(reportCounter));
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      const seq = String(reportCounter).padStart(3, "0");
+      return `ACC-${y}${m}${day}-${seq}`;
+    }
+
+    function getFirstAidAdvice(injury) {
+      const val = injury.toLowerCase();
+      if (val.includes("bleeding")) return "Apply firm pressure with a clean cloth and call 108 immediately.";
+      if (val.includes("fracture")) return "Do not move the injured part. Keep it stable until help arrives.";
+      if (val.includes("burn")) return "Cool the burned area with clean water. Do not apply ice directly.";
+      if (val.includes("unconscious")) return "Check breathing immediately and call emergency services.";
+      if (val.includes("breathing")) return "Keep the airway clear and seek ambulance support immediately.";
+      return "Keep the person safe, avoid unnecessary movement, and call emergency services if needed.";
+    }
+
+    function setSuggestionChips(type) {
+      const box = document.getElementById("suggestionChips");
+      let chips = [];
+      if (type === "greeting") {
+        chips = ["hi", "hello", "There is an accident"];
+      } else if (type === "severity") {
+        chips = ["minor", "moderate", "severe"];
+      } else if (type === "yesno") {
+        chips = ["yes", "no"];
+      } else if (type === "injury") {
+        chips = ["bleeding", "fracture", "burn", "unconscious", "breathing issue"];
+      } else if (type === "confirm") {
+        chips = ["confirm"];
+      } else {
+        chips = ["There is an accident", "Emergency numbers", "First aid help"];
+      }
+      box.innerHTML = chips.map(c => `<button class="chip" onclick="quickMsg('${c.replace(/'/g, "\\'")}')">${c}</button>`).join("");
+    }
+
+    function updateLocationChips() {
+      const box = document.getElementById("locationChips");
+      if (!reportData.location) {
+        box.innerHTML = "";
+        return;
+      }
+      const tokens = reportData.location
+        .split(/[,/-]/)
+        .map(x => x.trim())
+        .filter(Boolean)
+        .slice(0, 4);
+      const chips = [reportData.location, ...tokens.filter(t => t.toLowerCase() !== reportData.location.toLowerCase())];
+      const unique = [...new Set(chips)];
+      box.innerHTML = unique.map(c => `<span class="chip location-chip">📍 ${c}</span>`).join("");
+    }
+
+    function resetFlow() {
+      step = 0;
+      reportData = {
+        location: "",
+        severity: "",
+        ambulance: "",
+        police: "",
+        injured: "",
+        firstAidNeeded: "",
+        injuryType: "",
+        contact: "",
+        timestamp: "",
+        reportId: ""
+      };
+      updateIntentUI(0);
+      updateProgress();
+      updateSeverityBadge("");
+      updateFormSummary();
+      updateLocationChips();
+      setSuggestionChips("greeting");
+    }
+
+    function startNewReport() {
+      document.getElementById("chat-box").innerHTML = "";
+      addMessage(
+`Hello, I am your Accident Emergency Response Bot.
+I can help you report an accident, provide first-aid guidance, and share emergency support details.
+
+Type:
+1. "hi" or "hello"
+2. "There is an accident" to start reporting
+3. "Emergency numbers" for helplines
+4. "First aid help" for quick first-aid support`, "bot");
+      document.getElementById("report-content").innerText = "No report generated yet.";
+      resetFlow();
+    }
+
+    function saveReportToHistory(summary) {
+      const reports = JSON.parse(localStorage.getItem("accidentBotReports") || "[]");
+      reports.unshift({
+        id: reportData.reportId,
+        time: reportData.timestamp,
+        location: reportData.location,
+        severity: reportData.severity,
+        ambulance: reportData.ambulance,
+        police: reportData.police,
+        firstAidNeeded: reportData.firstAidNeeded,
+        summary
+      });
+      localStorage.setItem("accidentBotReports", JSON.stringify(reports));
+      renderHistory();
+      renderAnalytics();
+    }
+
+    function clearHistory() {
+      localStorage.removeItem("accidentBotReports");
+      renderHistory();
+      renderAnalytics();
+      document.getElementById("adminLatestReport").innerText = "No report submitted yet.";
+      document.getElementById("adminLatestId").innerText = "N/A";
+      document.getElementById("adminCommonSeverity").innerText = "Not available.";
+    }
+
+    function renderHistory() {
+      const reports = JSON.parse(localStorage.getItem("accidentBotReports") || "[]");
+      const search = document.getElementById("searchHistory").value.toLowerCase().trim();
+      const filtered = reports.filter(r =>
+        !search ||
+        (r.location || "").toLowerCase().includes(search) ||
+        (r.severity || "").toLowerCase().includes(search)
+      );
+
+      const box = document.getElementById("history-content");
+      if (!filtered.length) {
+        box.innerHTML = "No history available.";
+        return;
+      }
+
+      box.innerHTML = filtered.map((r, i) => {
+        let sevClass = "severity-none";
+        if ((r.severity || "").toLowerCase().includes("minor")) sevClass = "severity-minor";
+        else if ((r.severity || "").toLowerCase().includes("moderate")) sevClass = "severity-moderate";
+        else if ((r.severity || "").toLowerCase().includes("severe")) sevClass = "severity-severe";
+
+        return `
+          <div class="history-item">
+            <strong>${r.id || "Report " + (i + 1)}</strong><br>
+            <span class="severity-badge ${sevClass}">${r.severity || "Not Set"}</span><br><br>
+            <strong>Time:</strong> ${r.time}<br>
+            <strong>Location:</strong> ${r.location}<br>
+            <strong>Ambulance:</strong> ${r.ambulance}<br>
+            <strong>Police:</strong> ${r.police}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAnalytics() {
+      const reports = JSON.parse(localStorage.getItem("accidentBotReports") || "[]");
+      const total = reports.length;
+      const severe = reports.filter(r => (r.severity || "").toLowerCase().includes("severe")).length;
+      const ambulance = reports.filter(r => (r.ambulance || "").toLowerCase().includes("yes")).length;
+      const police = reports.filter(r => (r.police || "").toLowerCase().includes("yes")).length;
+      const firstAid = reports.filter(r => (r.firstAidNeeded || "").toLowerCase().includes("yes")).length;
+
+      document.getElementById("totalReports").innerText = total;
+      document.getElementById("severeCases").innerText = severe;
+      document.getElementById("ambulanceRequests").innerText = ambulance;
+      document.getElementById("policeRequests").innerText = police;
+      document.getElementById("firstAidRequests").innerText = firstAid;
+
+      document.getElementById("adminTotal").innerText = total;
+      if (reports.length) {
+        document.getElementById("adminLatestId").innerText = reports[0].id || "N/A";
+        document.getElementById("adminLatestReport").innerText = `${reports[0].location} | ${reports[0].severity} | ${reports[0].time}`;
+      } else {
+        document.getElementById("adminLatestId").innerText = "N/A";
+        document.getElementById("adminLatestReport").innerText = "No report submitted yet.";
+      }
+
+      const freq = {};
+      reports.forEach(r => {
+        const s = (r.severity || "unknown").toLowerCase();
+        freq[s] = (freq[s] || 0) + 1;
+      });
+      let common = "Not available.";
+      let max = 0;
+      for (const k in freq) {
+        if (freq[k] > max) {
+          max = freq[k];
+          common = `${k} (${freq[k]})`;
+        }
+      }
+      document.getElementById("adminCommonSeverity").innerText = common;
+    }
+
+    function downloadReport() {
+      const content = document.getElementById("report-content").innerText;
+      if (!content || content === "No report generated yet.") {
+        alert("No report available to download.");
+        return;
+      }
+      const blob = new Blob([content], { type: "text/plain" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "accident-report.txt";
+      a.click();
+    }
+
+    function printReport() {
+      const content = document.getElementById("report-content").innerText;
+      if (!content || content === "No report generated yet.") {
+        alert("No report available to print.");
+        return;
+      }
+      const w = window.open("", "_blank");
+      w.document.write("<pre style='font-family:Arial;padding:20px;line-height:1.7;'>" + content + "</pre>");
+      w.document.close();
+      w.print();
+    }
+
+    function exportHistoryCSV() {
+      const reports = JSON.parse(localStorage.getItem("accidentBotReports") || "[]");
+      if (!reports.length) {
+        alert("No history available to export.");
+        return;
+      }
+      const rows = [
+        ["Report ID","Time","Location","Severity","Ambulance","Police","First Aid Needed"]
+      ];
+      reports.forEach(r => rows.push([
+        r.id || "",
+        r.time || "",
+        r.location || "",
+        r.severity || "",
+        r.ambulance || "",
+        r.police || "",
+        r.firstAidNeeded || ""
+      ]));
+      const csv = rows.map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type:"text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "accident-history.csv";
+      a.click();
+    }
+
+    function startVoiceInput() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        alert("Voice input not supported in this browser.");
+        return;
+      }
+      const recognition = new SpeechRecognition();
+      recognition.lang = "en-US";
+      recognition.start();
+      recognition.onresult = function(event) {
+        document.getElementById("user-input").value = event.results[0][0].transcript;
+      };
+    }
+
+    function speakLastBotMessage() {
+      if (!lastBotMessage) return;
+      const utter = new SpeechSynthesisUtterance(lastBotMessage);
+      utter.lang = "en-US";
+      speechSynthesis.speak(utter);
+    }
+
+    function toggleDarkMode() {
+      document.body.classList.toggle("dark");
+    }
+
+    function showPopup() {
+      document.getElementById("successPopup").classList.add("show");
+    }
+
+    function closePopup() {
+      document.getElementById("successPopup").classList.remove("show");
+    }
+
+    function runSampleDemo() {
+      startNewReport();
+      const steps = [
+        "hi",
+        "There is an accident",
+        "Pune Highway",
+        "severe",
+        "yes",
+        "no",
+        "2",
+        "yes",
+        "bleeding",
+        "9876543210",
+        "confirm"
+      ];
+      let i = 0;
+      const interval = setInterval(() => {
+        if (i >= steps.length) {
+          clearInterval(interval);
+          return;
+        }
+        quickMsg(steps[i]);
+        i++;
+      }, 700);
+    }
+
+    function getBotReply(msg) {
+      const text = msg.toLowerCase().trim();
+
+      if (text === "hi" || text === "hello" || text === "hey") {
+        updateIntentUI(0);
+        setSuggestionChips("default");
+        return `Hello 👋
+I am your Accident Emergency Response Bot.
+Type "There is an accident" to start reporting.`;
+      }
+
+      if (
+        text === "emergency numbers" ||
+        text.includes("ambulance number") ||
+        text.includes("police number") ||
+        text.includes("helpline")
+      ) {
+        updateIntentUI(11);
+        return `Emergency numbers in India:
+🚑 Ambulance - 108
+🚓 Police - 100
+☎️ Emergency - 112`;
+      }
+
+      if (text.includes("fire brigade")) {
+        return `Fire Brigade support:
+🔥 Fire Brigade - 101
+☎️ Emergency - 112`;
+      }
+
+      if (text === "first aid help") {
+        updateIntentUI(12);
+        return `General first-aid help:
+1. Keep the person safe
+2. Avoid unnecessary movement
+3. Control bleeding with a clean cloth
+4. Call 108 if condition is serious`;
+      }
+
+      if (text === "cancel" || text === "stop" || text === "exit") {
+        updateIntentUI(13);
+        resetFlow();
+        return `Okay, I have stopped the accident reporting process.
+Type "There is an accident" to start again.`;
+      }
+
+      if (step === 0) {
+        if (text.includes("there is an accident") || text.includes("accident happened") || text.includes("report accident")) {
+          let extractedLocation = "";
+          if (text.includes(" at ")) extractedLocation = msg.substring(text.indexOf(" at ") + 4).trim();
+          else if (text.includes(" near ")) extractedLocation = msg.substring(text.indexOf(" near ") + 6).trim();
+          else if (text.includes(" on ")) extractedLocation = msg.substring(text.indexOf(" on ") + 4).trim();
+
+          if (extractedLocation) {
+            reportData.location = extractedLocation;
+            updateFormSummary();
+            updateLocationChips();
+            step = 2;
+            updateIntentUI(2);
+            updateProgress();
+            setSuggestionChips("severity");
+            return `Intent: accident.report.start
+Location noted: ${reportData.location}
+What is the severity of the accident? (minor / moderate / severe)`;
+          } else {
+            step = 1;
+            updateIntentUI(1);
+            updateProgress();
+            setSuggestionChips("default");
+            return `Intent: accident.report.start
+Please share the accident location.`;
+          }
+        }
+        updateIntentUI(14);
+        return `I didn’t understand that.
+Please type "There is an accident" to begin.`;
+      }
+
+      if (step === 1) {
+        reportData.location = msg.trim(); // any location accepted
+        updateFormSummary();
+        updateLocationChips();
+        step = 2;
+        updateIntentUI(2);
+        updateProgress();
+        setSuggestionChips("severity");
+        return `Intent: accident.report.location
+Location noted: ${reportData.location}
+Now tell me the severity of the accident. (minor / moderate / severe)`;
+      }
+
+      if (step === 2) {
+        reportData.severity = msg.trim();
+        updateFormSummary();
+        updateSeverityBadge(reportData.severity);
+        step = 3;
+        updateIntentUI(3);
+        updateProgress();
+        setSuggestionChips("yesno");
+        return `Intent: accident.report.severity
+Do you need an ambulance? (yes / no)`;
+      }
+
+      if (step === 3) {
+        reportData.ambulance = normalizeYesNo(msg);
+        updateFormSummary();
+        step = 4;
+        updateIntentUI(4);
+        updateProgress();
+        setSuggestionChips("yesno");
+        return `Intent: accident.report.ambulance
+Do you also need police assistance? (yes / no)`;
+      }
+
+      if (step === 4) {
+        reportData.police = normalizeYesNo(msg);
+        updateFormSummary();
+        step = 5;
+        updateIntentUI(5);
+        updateProgress();
+        setSuggestionChips("default");
+        return `Intent: accident.report.police
+How many people are injured?`;
+      }
+
+      if (step === 5) {
+        reportData.injured = msg.trim();
+        step = 6;
+        updateIntentUI(6);
+        updateProgress();
+        setSuggestionChips("yesno");
+        return `Intent: accident.report.injured_count
+Do you want first-aid guidance right now? (yes / no)`;
+      }
+
+      if (step === 6) {
+        reportData.firstAidNeeded = normalizeYesNo(msg);
+        if (reportData.firstAidNeeded === "yes") {
+          step = 7;
+          updateIntentUI(7);
+          updateProgress();
+          setSuggestionChips("injury");
+          return `Intent: accident.report.firstaid.need
+Please tell me the injury type. (bleeding / fracture / burn / unconscious / breathing issue)`;
+        } else {
+          step = 8;
+          updateIntentUI(8);
+          updateProgress();
+          setSuggestionChips("default");
+          return `Intent: accident.report.firstaid.need
+Okay. Please share your contact number.`;
+        }
+      }
+
+      if (step === 7) {
+        reportData.injuryType = msg.trim();
+        const advice = getFirstAidAdvice(reportData.injuryType);
+        step = 8;
+        updateIntentUI(8);
+        updateProgress();
+        setSuggestionChips("default");
+        return `Intent: accident.report.firstaid.type
+First-aid advice: ${advice}
+Please share your contact number.`;
+      }
+
+      if (step === 8) {
+        reportData.contact = msg.trim();
+        updateFormSummary();
+        step = 9;
+        updateIntentUI(9);
+        updateProgress();
+        setSuggestionChips("confirm");
+        return `Intent: accident.report.contact
+Please type "confirm" to submit your emergency report.`;
+      }
+
+      if (step === 9) {
+        if (text.includes("confirm")) {
+          reportData.timestamp = getTimestamp();
+          reportData.reportId = generateReportId();
+
+          const summary =
+`Intent: accident.report.confirmation
+Your emergency report has been recorded successfully.
+
+Report ID: ${reportData.reportId}
+Report Time: ${reportData.timestamp}
+Location: ${reportData.location}
+Severity: ${reportData.severity}
+Ambulance Needed: ${reportData.ambulance}
+Police Needed: ${reportData.police}
+Injured Count: ${reportData.injured}
+First Aid Needed: ${reportData.firstAidNeeded}
+Injury Type: ${reportData.injuryType ? reportData.injuryType : "Not Provided"}
+Contact Number: ${reportData.contact}
+
+Please call 108 or 112 if urgent support is needed.`;
+
+          document.getElementById("report-content").innerText = summary;
+          saveReportToHistory(summary);
+          showPopup();
+          resetFlow();
+          return summary;
+        }
+        updateIntentUI(10);
+        return `Intent: accident.report.confirmation
+Please type "confirm" to finish the report submission.`;
+      }
+
+      updateIntentUI(14);
+      return `I didn’t understand that.
+Please continue the current accident reporting flow.`;
+    }
+
+    document.getElementById("user-input").addEventListener("keypress", function(e){
+      if (e.key === "Enter") sendMessage();
+    });
+
+    resetFlow();
+    renderHistory();
+    renderAnalytics();
+  </script>
+</body>
+</html>
